@@ -13,7 +13,7 @@ function emptyInputSignup($email, $username, $pwd, $pwdconfirm){
 
 function invalidUid($username){
     $result;
-    if (!preg_match("/^[a-zA-Z0-9]*$/", $username)) {
+    if (strlen($username) < 3 || strlen($username) > 128 || !preg_match("/^[a-zA-Z0-9]*$/", $username)) {
         $result = true;
     }
     else{
@@ -24,7 +24,7 @@ function invalidUid($username){
 
 function invalidEmail($email){
     $result;
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)){
+    if (strlen($email) > 128 || !filter_var($email, FILTER_VALIDATE_EMAIL)){
         $result = true;
     }
     else{
@@ -44,12 +44,15 @@ function pwdMatch($pwd, $pwdconfirm){
     return $result;
 }
 
+function weakPassword($pwd){
+    return strlen($pwd) < 12;
+}
+
 function uidExists($conn, $username, $email){
-  $sql = "SELECT * FROM login WHERE usersuid = ? OR usersEmail = ?;";
+  $sql = "SELECT usersid, usersuid, userspwd FROM login WHERE usersuid = ? OR usersEmail = ? LIMIT 1";
   $stmt = mysqli_stmt_init($conn);
   if (!mysqli_stmt_prepare($stmt, $sql)){
-    header("location: login.php?error=usernametaken");
-    exit();
+    throw new RuntimeException('Could not prepare account lookup.');
   }
 
   mysqli_stmt_bind_param($stmt, "ss", $username, $email);
@@ -57,23 +60,16 @@ function uidExists($conn, $username, $email){
 
   $resultData = mysqli_stmt_get_result($stmt);
 
-  if ($row = mysqli_fetch_assoc($resultData)){
-    return $row;
-  }
-  else{
-    $result = false;
-    return $result;
-  }
-
+  $row = mysqli_fetch_assoc($resultData);
   mysqli_stmt_close($stmt);
+  return $row ?: false;
 }
 
-function createUser($conn, $email, $username, $pwd){
+function createUser($conn, $email, $username, $pwd, $next = ''){
     $sql = "INSERT INTO login (usersEmail, usersuid, userspwd) VALUES (?, ?, ?);";
     $stmt = mysqli_stmt_init($conn);
     if (!mysqli_stmt_prepare($stmt, $sql)){
-      header("location: login.php?error=stmtfailed");
-      exit();
+      throw new RuntimeException('Could not prepare account creation.');
     }
 
     $hashedpwd = password_hash($pwd, PASSWORD_DEFAULT);
@@ -81,7 +77,8 @@ function createUser($conn, $email, $username, $pwd){
     mysqli_stmt_bind_param($stmt, "sss", $email,  $username, $hashedpwd);
     mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
-    header("location: login.php?error=none");
+    $target = local_redirect_target($next !== '' ? $next : app_url('cities.php'));
+    header("Location: login.php?error=none&next=" . rawurlencode($target));
     exit();
   
   }
@@ -97,11 +94,12 @@ function createUser($conn, $email, $username, $pwd){
     return $result;
 }
 
-function loginUser($conn, $username, $pwd){
+function loginUser($conn, $username, $pwd, $next = ''){
     $uidExists = uidExists($conn, $username, $username);
 
     if ($uidExists === false){
-        header("location: login.php?error=Invalid Credentials");
+        $target = local_redirect_target($next !== '' ? $next : app_url('cities.php'));
+        header("Location: login.php?error=invalidcredentials&next=" . rawurlencode($target));
         exit();
     }
 
@@ -109,14 +107,16 @@ function loginUser($conn, $username, $pwd){
     $checkpwd = password_verify($pwd, $pwdHashed);
 
     if ($checkpwd === false){
-        header("location: login.php?error=wrongpassword");
+        $target = local_redirect_target($next !== '' ? $next : app_url('cities.php'));
+        header("Location: login.php?error=invalidcredentials&next=" . rawurlencode($target));
         exit();
     }
     else if ($checkpwd === true){
-        session_start();
+        session_regenerate_id(true);
         $_SESSION["usersid"] = $uidExists["usersid"];
         $_SESSION["usersuid"] = $uidExists["usersuid"];
-        header("location: loggedinhome.php");
+        require_once __DIR__ . '/../includes/bootstrap.php';
+        header("Location: " . local_redirect_target($next !== '' ? $next : app_url('cities.php')));
         exit();
     }
 }

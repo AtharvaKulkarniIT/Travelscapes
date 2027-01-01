@@ -17,7 +17,7 @@
     <input type="checkbox" name="" id="toggler">
     <label for="toggler" class="fas fa-bars"></label>
 
-    <a href="#" class="logo"><span>Travelscapes</span></a>
+    <a href="./home.php" class="logo"><span>Travelscapes</span></a>
 
     <nav class="navbar">
         <a href="#home">Home</a>
@@ -29,9 +29,7 @@
     </nav>
 
     <div class="icons">
-        <span data-tooltip="Favourites" data-flow="top"> <a href="#" class="fas fa-heart"></a></span>
-        <span data-tooltip="Cart" data-flow="top"> <a href="#" class="fas fa-shopping-cart"></a></span>
-        <span data-tooltip="Profile" data-flow="top"> <a href="#" class="fas fa-user"></a></span>
+        <a href="./cities.php" class="fas fa-map-marked-alt" aria-label="Browse destinations"></a>
     </div>
 
 </header>
@@ -115,9 +113,7 @@
             <div class="image">
                 <img src="./images/Manali.jpg" alt="">
                 <div class="icons">
-                    <a href="#" class="fas fa-heart"></a>
-                    <a href="./Login/login.php" class="cart-btn">Visit Us</a>
-                    <a href="./Login/login.php" class="fas fa-share"></a>
+                    <a href="./cities.php" class="cart-btn">Explore trips</a>
                 </div>
             </div>
             <div class="content">
@@ -130,9 +126,7 @@
             <div class="image">
                 <img src="./images/Rajasthan.jpg" alt="">
                 <div class="icons">
-                    <a href="#" class="fas fa-heart"></a>
-                    <a href="./Login/login.php" class="cart-btn">Visit Us</a>
-                    <a href="./Login/login.php" class="fas fa-share"></a>
+                    <a href="./cities.php" class="cart-btn">Explore trips</a>
                 </div>
             </div>
             <div class="content">
@@ -145,9 +139,7 @@
             <div class="image">
                 <img src="./images/Ladakh.jpg" alt="">
                 <div class="icons">
-                    <a href="#" class="fas fa-heart"></a>
-                    <a href="./Login/login.php" class="cart-btn">Visit Us</a>
-                    <a href="./Login/login.php" class="fas fa-share"></a>
+                    <a href="./cities.php" class="cart-btn">Explore trips</a>
                 </div>
             </div>
             <div class="content">
@@ -160,9 +152,7 @@
             <div class="image">
                 <img src="./images/Chennai.jpg" alt="">
                 <div class="icons">
-                    <a href="#" class="fas fa-heart"></a>
-                    <a href="./Login/login.php" class="cart-btn">Visit Us</a>
-                    <a href="./Login/login.php" class="fas fa-share"></a>
+                    <a href="./cities.php" class="cart-btn">Explore trips</a>
                 </div>
             </div>
             <div class="content">
@@ -175,9 +165,7 @@
             <div class="image">
                 <img src="./images/kerala.jpg" alt="">
                 <div class="icons">
-                    <a href="#" class="fas fa-heart"></a>
-                    <a href="./Login/login.php" class="cart-btn">Visit Us</a>
-                    <a href="./Login/login.php" class="fas fa-share"></a>
+                    <a href="./cities.php" class="cart-btn">Explore trips</a>
                 </div>
             </div>
             <div class="content">
@@ -190,9 +178,7 @@
             <div class="image">
                 <img src="./images/goa.jpg" alt="">
                 <div class="icons">
-                    <a href="#" class="fas fa-heart"></a>
-                    <a href="./Login/login.php" class="cart-btn">Visit Us</a>
-                    <a href="./Login/login.php" class="fas fa-share"></a>
+                    <a href="./cities.php" class="cart-btn">Explore trips</a>
                 </div>
             </div>
             <div class="content">
@@ -205,9 +191,7 @@
             <div class="image">
                 <img src="./images/sikkim.jpg" alt="">
                 <div class="icons">
-                    <a href="#" class="fas fa-heart"></a>
-                    <a href="./Login/login.php" class="cart-btn">Visit Us</a>
-                    <a href="./Login/login.php" class="fas fa-share"></a>
+                    <a href="./cities.php" class="cart-btn">Explore trips</a>
                 </div>
             </div>
             <div class="content">
@@ -220,9 +204,7 @@
             <div class="image">
                 <img src="./images/Pune.jpg" alt="">
                 <div class="icons">
-                    <a href="#" class="fas fa-heart"></a>
-                    <a href="./Login/login.php" class="cart-btn">Visit Us</a>
-                    <a href="./Login/login.php" class="fas fa-share"></a>
+                    <a href="./cities.php" class="cart-btn">Explore trips</a>
                 </div>
             </div>
             <div class="content">
@@ -235,9 +217,7 @@
             <div class="image">
                 <img src="./images/Mumbai.jpg" alt="">
                 <div class="icons">
-                    <a href="#" class="fas fa-heart"></a>
-                    <a href="./Login/login.php" class="cart-btn">Visit Us</a>
-                    <a href="./Login/login.php" class="fas fa-share"></a>
+                    <a href="./cities.php" class="cart-btn">Explore trips</a>
                 </div>
             </div>
             <div class="content">
@@ -348,36 +328,35 @@
 
         <div class="box">
             <h3>quick links</h3>
-            <a href="#">Home</a>
-            <a href="#">About </a>
-            <a href="#">Places</a>
-            <a href="#">Review</a>
-            <a href="#">Contact Us</a>
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#products">Places</a>
+            <a href="#review">Review</a>
+            <a href="#contact">Contact us</a>
         </div>
 
         <div class="box">
             <h3>extra links</h3>
-            <a href="#">My account</a>
-            <a href="#">My List</a>
-            <a href="#">My favorite</a>
+            <a href="./Login/login.php">Sign in</a>
+            <a href="./cities.php">Browse trips</a>
         </div>
 
         <div class="box">
             <h3>Popular Travel Locations</h3>
-            <a href="#">Manali</a>
-            <a href="#">Rajasthan</a>
-            <a href="#">Mumbai</a>
-            <a href="#">Kerala</a>
+            <a href="./cities.php">Manali</a>
+            <a href="./cities.php">Rajasthan</a>
+            <a href="./cities.php">Mumbai</a>
+            <a href="./cities.php">Kerala</a>
         </div>
 
         <div class="box">
             <h3>contact info</h3>
             <a href="https://github.com/AtharvaKulkarniIT">GitHub</a>
-            <img src="./images/payment.png" alt="">
+            <p>Secure checkout powered by Stripe</p>
         </div>
     </div>
 
-    <div class="credit">&copy;2023 Travelscapes</div>
+    <div class="credit">&copy;<?= date('Y') ?> Travelscapes</div>
 
 </section>
 

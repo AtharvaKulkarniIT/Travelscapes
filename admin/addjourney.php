@@ -1,52 +1,31 @@
 <?php
-$servername = "localhost";
-$username = "root";
-$password = "";
-$dbname = "travelscapes";
+require_once __DIR__ . '/../includes/auth.php';
+require_admin();
+require_once __DIR__ . '/../includes/database.php';
 
-// Create a connection to the database
-$conn = new mysqli($servername, $username, $password, $dbname);
-
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: addjourney-form.php');
+    exit();
 }
 
-// Initialize variables for journey data
-$city = $region = $season = $days = $cost = "";
+verify_csrf();
+$city = isset($_POST['city']) && is_string($_POST['city']) ? trim($_POST['city']) : '';
+$region = isset($_POST['region']) && is_string($_POST['region']) ? trim($_POST['region']) : '';
+$season = isset($_POST['season']) && is_string($_POST['season']) ? trim($_POST['season']) : '';
+$days = filter_input(INPUT_POST, 'days', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 30]]);
+$cost = filter_input(INPUT_POST, 'cost', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 99999999]]);
+$allowedRegions = ['North', 'South', 'East', 'West', 'Central', 'North-East', 'North-West'];
+$allowedSeasons = ['Winter', 'Summer', 'Monsoon', 'Spring', 'Autumn'];
 
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    // Retrieve journey data from the form if available
-    $city = isset($_POST["city"]) ? $_POST["city"] : "";
-    $region = isset($_POST["region"]) ? $_POST["region"] : "";
-    $season = isset($_POST["season"]) ? $_POST["season"] : "";
-    $days = isset($_POST["days"]) ? $_POST["days"] : "";
-    $cost = isset($_POST["cost"]) ? $_POST["cost"] : "";
-
-    // Prepare a SQL statement to insert the journey
-    $sql = "INSERT INTO cities (city, region, season, days, cost) VALUES (?, ?, ?, ?, ?)";
-
-    $stmt = $conn->prepare($sql);
-    if ($stmt) {
-        $stmt->bind_param("sssid", $city, $region, $season, $days, $cost);
-
-        if ($stmt->execute()) {
-            // Insertion was successful
-            echo "Journey added successfully. <a href='adminviewjourneys.php'>Back to journeys</a>";
-            header("location: adminviewjourneys.php");
-        } else {
-            // Error occurred during insertion
-            echo "Error: " . $stmt->error;
-        }
-
-        $stmt->close();
-    } else {
-        echo "Error in the prepared statement: " . $conn->error;
-    }
-} else {
-    echo "Form not submitted.";
+if ($city === '' || strlen($city) > 255 || !in_array($region, $allowedRegions, true) || !in_array($season, $allowedSeasons, true) || !$days || !$cost) {
+    http_response_code(422);
+    exit('Enter a valid city, region, season, duration, and package price.');
 }
 
-$conn->close();
-?>
+$stmt = $conn->prepare('INSERT INTO cities (city, region, season, days, cost) VALUES (?, ?, ?, ?, ?)');
+$stmt->bind_param('sssii', $city, $region, $season, $days, $cost);
+$stmt->execute();
+$stmt->close();
 
+header('Location: adminviewjourneys.php');
+exit();

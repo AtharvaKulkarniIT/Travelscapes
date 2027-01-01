@@ -30,18 +30,8 @@ SET time_zone = "+00:00";
 CREATE TABLE `admin_login` (
   `srno` int(3) NOT NULL,
   `Admin_Name` varchar(100) NOT NULL,
-  `Admin_Password` varchar(100) NOT NULL
+  `Admin_Password` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Dumping data for table `admin_login`
---
-
-INSERT INTO `admin_login` (`srno`, `Admin_Name`, `Admin_Password`) VALUES
-(1, 'Admin', 'Admin'),
-(2, 'Tejas', 'Tejas'),
-(3,  'atharva', 'atharva'),
-(4, 'yash' ,  'Yash');
 
 -- --------------------------------------------------------
 
@@ -113,7 +103,7 @@ CREATE TABLE `login` (
   `usersid` int(4) NOT NULL,
   `usersEmail` varchar(128) NOT NULL,
   `usersuid` varchar(128) NOT NULL,
-  `userspwd` varchar(128) NOT NULL
+  `userspwd` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --

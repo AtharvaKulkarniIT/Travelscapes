@@ -1,64 +1,31 @@
 # Travelscapes
-<a href="https://github.com/AtharvaKulkarniIT/Travelscapes"><img src="https://visitor-badge.laobi.icu/badge?page_id=AtharvaKulkarniIT.Travelscapes" alt="Visitors"/></a>
-[![GitHub Forks](https://img.shields.io/github/forks/AtharvaKulkarniIT/Travelscapes.svg?style=social&label=Fork&maxAge=2592000)](https://www.github.com/AtharvaKulkarniIT/Travelscapes/fork)
-<a href="https://github.com/AtharvaKulkarniIT/Travelscapes/stargazers"><img src="https://img.shields.io/github/stars/AtharvaKulkarniIT/Travelscapes" alt="Stars Badge"/></a>
-[![GitHub Issues](https://img.shields.io/github/issues/AtharvaKulkarniIT/Travelscapes.svg?style=flat&label=Issues&maxAge=2592000)](https://www.github.com/AtharvaKulkarniIT/Travelscapes/issues)
-[![contributors 3](https://img.shields.io/badge/contributors-3-brightgreen.svg?style=flat&label=Contributors&colorA=red&colorB=black	)](#)
 
-Welcome to Travelscapes, a responsive travel website designed to provide you with seamless travel planning, booking and exploration experiences. Whether you're a seasoned traveler or someone looking for their next adventure, Travelscapes has something for everyone.
+Travelscapes is a PHP/MySQL travel package site. PHP handles database access, authentication, pricing, and payment status; browser code never connects directly to MySQL.
 
-## Features
+## Requirements
 
-- User-friendly interface
-- Seamless travel planning
-- Easy booking process
-- Interactive exploration tools
-- Responsive design for all devices
+- PHP 8.3+ with `mysqli` and `curl`
+- MySQL or MariaDB
+- HTTPS and a configured Stripe account for live payments
 
-## Technologies Used
+## Local setup
 
-- HTML
-- CSS
-- JavaScript
-- PHP
-- MySQL
+1. Import `Database/travelscapes.sql`, then apply the SQL files in `Database/migrations/` in filename order. Resolve duplicate admin names, user emails, or usernames before applying migration `003`.
+2. Configure the environment variables listed in `.env.example` in the PHP server environment. The example file is documentation only; the app does not load `.env` files.
+3. Use Stripe test keys first. Configure a Stripe webhook at `/payments/webhook.php` for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.expired`.
+4. Create an administrator with a unique password hash. `admin_login.Admin_Password` must contain the result of PHP `password_hash($password, PASSWORD_DEFAULT)`. The schema intentionally creates no default administrator credentials. On an existing database, replace any legacy plaintext admin passwords with new hashes before deploying; the new login rejects plaintext passwords.
+5. Serve the repository through PHP with the project base URL set in `APP_BASE_URL`. Set database credentials and Stripe secrets outside the web root and source control.
 
-## How to Run
+Checkout totals are computed from the selected destination package plus the selected hotel's nightly rate multiplied by trip days and traveler count. The server stores each booking as pending; only a verified Stripe API response or signed webhook can mark it paid. Returning to the success URL alone does not confirm payment.
 
-To run Travelscapes locally on your machine, follow these steps:
+The old `/Payment Interface/` URLs are retained only as redirects/deprecation notices; the active checkout code lives under `payments/`. Existing customer/admin public paths remain in place while shared server-side code is under `includes/`.
 
-1. Clone the repository to your local machine:
+## CI and security automation
 
-```bash
-git clone https://github.com/AtharvaKulkarniIT/Travelscapes.git
-```
+- GitHub Actions CI lints every PHP file, checks JavaScript syntax, and runs Stripe webhook/redirect security checks.
+- CodeQL scans JavaScript/TypeScript and GitHub Actions workflows. CodeQL does not support PHP, so PHP receives syntax validation in CI.
+- Dependabot checks GitHub Actions dependencies weekly.
 
-2. Navigate to the directory:
+## Production deployment
 
-```bash
-cd Travelscapes-main
-```
-
-3. Set up your local server environment.Make sure you save this project in the htdocs folder. If you don't have one installed, you can use tools like XAMPP or WAMP for PHP and MySQL.
-
-4. Create a database with name `travelscapes` and import it into your MySQL server. You can find the SQL file in the `Database` directory. 
-
-5. Start your local server environment.
-
-6. Open your web browser and navigate to :
-   ```
-   http://localhost/Travelscapes-main
-   ```
-
-7. You should now see the Travelscapes website running locally on your machine.
-
-## Contributors
-
-- [Atharva Kulkarni](https://github.com/AtharvaKulkarniIT)
-- [Tejas Kulkarni](https://github.com/Tejas466)
-- [Yash Kulkarni](https://github.com/yashkulkarni45)
- 
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
+Do not deploy with Stripe test keys. Configure production DB and Stripe credentials through the hosting platform's secret/environment settings, use an HTTPS `APP_BASE_URL`, apply the SQL migrations, and configure the Stripe webhook before accepting payments. Restrict access to `includes/`, `Database/`, `.git/`, and environment files at the web server; the included `.htaccess` does this for Apache, while Nginx needs equivalent location rules. Back up the database and establish rate limits, monitoring, and a tested admin credential rotation process before launch.

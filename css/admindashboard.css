@@ -170,8 +170,8 @@ body {
 }
 
 .pie-chart {
-    max-width: 40%; 
-    height: auto; 
+    max-width: 100%;
+    height: auto;
 }
 
 .userGrowth-chart .dashboard-widget {
@@ -179,6 +179,68 @@ body {
 }
 
 .userLineChart {
-    max-width: 40%;
+    max-width: 100%;
     height: auto; 
+}
+
+.dashboard-widget canvas {
+    display: block;
+    width: 100%;
+}
+
+@media (max-width: 900px) {
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .navigation ul {
+        flex-wrap: wrap;
+    }
+
+    .container {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        min-width: 0;
+    }
+
+    .sidebar-menu {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+    }
+
+    .sidebar-menu li {
+        margin: 0;
+    }
+
+    .dashboard-container {
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .dashboard-widget {
+        width: 100%;
+    }
+
+    .dashboard-widget canvas {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    body {
+        font-size: 16px;
+    }
+
+    .navigation ul {
+        flex-direction: column;
+    }
+
+    .content {
+        padding: 1rem;
+    }
 }

@@ -1,175 +1,116 @@
 <?php
-// Database connection parameters
-$servername = "localhost"; 
-$username = "root";        
-$password = "";            
-$dbname = "travelscapes";  
+require_once __DIR__ . '/includes/database.php';
 
-// Create a connection to the database
-$conn = new mysqli($servername, $username, $password, $dbname);
-
-// Check the connection
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+$cityId = filter_input(INPUT_GET, 'city_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if (!$cityId) {
+    http_response_code(400);
+    exit('A valid destination is required.');
 }
 
-// Initialize variables
-$cityId = $_GET['city_id']; // Assuming you pass the city ID in the URL
-
-// Fetch the city name
-$cityName = '';
-$citySql = "SELECT city FROM cities WHERE cityid = $cityId";
-$cityResult = $conn->query($citySql);
-
-if ($cityResult->num_rows > 0) {
-    $row = $cityResult->fetch_assoc();
-    $cityName = $row['city'];
+$stmt = $conn->prepare('SELECT cityid, city FROM cities WHERE cityid = ?');
+$stmt->bind_param('i', $cityId);
+$stmt->execute();
+$city = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$city) {
+    http_response_code(404);
+    exit('Destination not found.');
 }
 
-// Fetch hotels in the specified city by name from the database
-$sql = "SELECT * FROM hotels WHERE cityid = $cityId";
-$result = $conn->query($sql);
+$selectedCost = isset($_POST['cost']) && is_string($_POST['cost']) ? $_POST['cost'] : 'all';
+$selectedRating = isset($_POST['ratings']) && is_string($_POST['ratings']) ? $_POST['ratings'] : 'all';
+$costFilters = [
+    'less' => ['cost < ?', [3000]],
+    'between' => ['cost BETWEEN ? AND ?', [3000, 6000]],
+    'above' => ['cost > ?', [6000]],
+];
+$ratingFilters = [
+    'below' => ['ratings < ?', [3]],
+    'above' => ['ratings >= ?', [3]],
+];
+$conditions = ['cityid = ?'];
+$parameters = [$cityId];
+$types = 'i';
 
-// Filter variables
-$selectedCost = isset($_POST["cost"]) ? $_POST["cost"] : "All";
-$selectedRatings = isset($_POST["ratings"]) ? $_POST["ratings"] : "All";
-
-// Filter SQL conditions
-$costCondition = "";
-$ratingsCondition = "";
-
-if ($selectedCost !== "All") {
-    switch ($selectedCost) {
-        case "less":
-            $costCondition = "cost < 3000";
-            break;
-        case "between":
-            $costCondition = "cost >= 3000 AND cost <= 6000";
-            break;
-        case "above":
-            $costCondition = "cost > 6000";
-            break;
+if (isset($costFilters[$selectedCost])) {
+    $conditions[] = $costFilters[$selectedCost][0];
+    foreach ($costFilters[$selectedCost][1] as $value) {
+        $parameters[] = $value;
+        $types .= 'i';
+    }
+}
+if (isset($ratingFilters[$selectedRating])) {
+    $conditions[] = $ratingFilters[$selectedRating][0];
+    foreach ($ratingFilters[$selectedRating][1] as $value) {
+        $parameters[] = $value;
+        $types .= 'i';
     }
 }
 
-if ($selectedRatings !== "All") {
-    switch ($selectedRatings) {
-        case "below":
-            $ratingsCondition = "ratings < 3";
-            break;
-        case "above":
-            $ratingsCondition = "ratings >= 3";
-            break;
-    }
+$stmt = $conn->prepare(
+    'SELECT hotelid, hotel, cost, amenities, ratings
+     FROM hotels WHERE ' . implode(' AND ', $conditions) . ' ORDER BY cost, hotel'
+);
+$bindArguments = [$types];
+foreach ($parameters as $key => $value) {
+    $bindArguments[] = &$parameters[$key];
 }
-
-// Add filters to the SQL query
-if ($costCondition || $ratingsCondition) {
-    $sql = "SELECT * FROM hotels WHERE cityid = $cityId";
-    if ($costCondition) {
-        $sql .= " AND " . $costCondition;
-    }
-    if ($ratingsCondition) {
-        $sql .= " AND " . $ratingsCondition;
-    }
-
-    $result = $conn->query($sql);
-}
+call_user_func_array([$stmt, 'bind_param'], $bindArguments);
+$stmt->execute();
+$hotels = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+$stmt->close();
 ?>
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <link rel="stylesheet" href="./css/hotels.css"> 
-    <title>Travelscapes</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hotels in <?= h($city['city']) ?> | Travelscapes</title>
+    <link rel="stylesheet" href="<?= h(app_url('css/hotels.css')) ?>">
+    <link rel="stylesheet" href="<?= h(app_url('css/responsive.css')) ?>">
 </head>
 <body>
-<div class="navbar">
-    <span class="logo">Travelscapes</span>
-</div>
-<div class="content-container">
-Hotels in <?php echo $cityName; ?>
-    <h1>Hotels in <?php echo $cityName; ?></h1>
-    
-    <form method="post" action="<?php echo $_SERVER['PHP_SELF'] . "?city_id=$cityId"; ?>">
-        <h3>Filters</h3>
-        <div class="filter-container">
-            <div class="filter-select">
-                <label>Cost:
-                    <select name="cost">
-                        <option value="All" <?php if ($selectedCost === "All") echo "selected"; ?>>All</option>
-                        <option value="less" <?php if ($selectedCost === "less") echo "selected"; ?>>Less than 3000</option>
-                        <option value="between" <?php if ($selectedCost === "between") echo "selected"; ?>>3000 - 6000</option>
-                        <option value="above" <?php if ($selectedCost === "above") echo "selected"; ?>>Above 6000</option>
-                    </select>
-                </label>
-            </div>
+    <header class="navbar"><a class="logo" href="<?= h(app_url('home.php')) ?>">Travelscapes</a></header>
+    <main class="content-container">
+        <h1>Stay in <?= h($city['city']) ?></h1>
+        <form method="post" action="<?= h(app_url('view_hotels.php?city_id=' . (int) $cityId)) ?>" class="filter-container">
+            <label class="filter-select">Price
+                <select name="cost">
+                    <option value="all" <?= $selectedCost === 'all' ? 'selected' : '' ?>>Any price</option>
+                    <option value="less" <?= $selectedCost === 'less' ? 'selected' : '' ?>>Under ₹3,000</option>
+                    <option value="between" <?= $selectedCost === 'between' ? 'selected' : '' ?>>₹3,000–₹6,000</option>
+                    <option value="above" <?= $selectedCost === 'above' ? 'selected' : '' ?>>Over ₹6,000</option>
+                </select>
+            </label>
+            <label class="filter-select">Rating
+                <select name="ratings">
+                    <option value="all" <?= $selectedRating === 'all' ? 'selected' : '' ?>>Any rating</option>
+                    <option value="below" <?= $selectedRating === 'below' ? 'selected' : '' ?>>Below 3</option>
+                    <option value="above" <?= $selectedRating === 'above' ? 'selected' : '' ?>>3 and above</option>
+                </select>
+            </label>
+            <button type="submit">Apply filters</button>
+        </form>
 
-            <div class="filter-select">
-                <label>Ratings:
-                    <select name="ratings">
-                        <option value="All" <?php if ($selectedRatings === "All") echo "selected"; ?>>All</option>
-                        <option value="below" <?php if ($selectedRatings === "below") echo "selected"; ?>>Below 3</option>
-                        <option value="above" <?php if ($selectedRatings === "above") echo "selected"; ?>>3 and Above</option>
-                    </select>
-                </label>
-            </div>
-
-            <div class="filter-select">
-                <input type="submit" value="Apply Filters">
-            </div>
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>Hotel</th><th>Amenities</th><th>Price/night</th><th>Rating</th><th></th></tr></thead>
+                <tbody>
+                <?php foreach ($hotels as $hotel): ?>
+                    <tr>
+                        <td><?= h($hotel['hotel']) ?></td>
+                        <td><?= nl2br(h($hotel['amenities'] ?: 'No amenities listed')) ?></td>
+                        <td>₹<?= number_format((float) $hotel['cost'], 2) ?></td>
+                        <td><?= $hotel['ratings'] === null ? 'Not rated' : (int) $hotel['ratings'] . ' / 5' ?></td>
+                        <td><a class="book-button" href="<?= h(app_url('bookingform.php?hotel_id=' . (int) $hotel['hotelid'])) ?>">Book this stay</a></td>
+                    </tr>
+                <?php endforeach; ?>
+                <?php if (!$hotels): ?><tr><td colspan="5">No hotels match those filters.</td></tr><?php endif; ?>
+                </tbody>
+            </table>
         </div>
-    </form>
-
-    <?php
-    if ($result->num_rows > 0) {
-        echo "<table border='1'>";
-        echo "<tr>";
-        echo "<th>Hotel ID</th>";
-        echo "<th>Hotel Name</th>";
-        echo "<th>City ID</th>";
-        echo "<th class='amenities-column'>Amenities</th>";
-        echo "<th>Cost</th>";
-        echo "<th>Ratings</th>";
-        echo "<th>Action</th>";
-        echo "</tr>";
-
-        // Loop through the hotel data and display it in the table
-        while ($row = $result->fetch_assoc()) {
-            $amenities = explode(',', $row['amenities']); // Split multiple amenities into an array
-
-            echo "<tr>";
-            echo "<td>" . $row['hotelid'] . "</td>";
-            echo "<td>" . $row['hotel'] . "</td>";
-            echo "<td>" . $row['cityid'] . "</td>";
-            echo "<td class='amenities-column'>" . 
-                 "<div class='amenities-list'>" . 
-                 join("<br>", array_map(function ($index, $amenity) {
-                     return "<span class='amenity-item'>{$index}. {$amenity}</span>";
-                 }, range(1, count($amenities)), $amenities)) . 
-                 "</div>" .
-                 "Hover here"; 
-            echo "</td>";
-            echo "<td>" . $row['cost'] . "</td>";
-            echo "<td>" . $row['ratings'] . "</td>";
-            echo "<td><a href='booking.php?hotel_id=" . $row['hotelid'] . "' class='book-button'>Book Now</a></td>";
-            echo "</tr>";
-        }
-
-        echo "</table>";
-    } else {
-        echo "No hotels found in " . $cityName;
-    }
-    ?>
-
-    <?php
-    // Close the database connection
-    $conn->close();
-    ?>
-    </div>
-    <footer>
-    <p>&copy; 2023 Travelscapes. All rights reserved.</p>
-</footer>
+        <a href="<?= h(app_url('viewjourney.php?city_id=' . (int) $cityId)) ?>">Back to destination</a>
+    </main>
+    <footer><p>&copy; <?= date('Y') ?> Travelscapes</p></footer>
 </body>
 </html>
-

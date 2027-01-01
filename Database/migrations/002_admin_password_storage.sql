@@ -1,0 +1,5 @@
+ALTER TABLE admin_login
+    MODIFY Admin_Password VARCHAR(255) NOT NULL;
+
+ALTER TABLE login
+    MODIFY userspwd VARCHAR(255) NOT NULL;

@@ -1,0 +1,150 @@
+:root {
+    color-scheme: light;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: #172b4d;
+    background: #f5f7fb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: radial-gradient(circle at top right, #f8d9e8, transparent 34%), #f5f7fb;
+}
+
+.booking-shell {
+    width: min(100% - 2rem, 720px);
+    margin: 0 auto;
+    padding: 2rem 0 4rem;
+}
+
+.brand {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    color: #b72368;
+    font-size: 1.4rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.booking-card {
+    padding: clamp(1.25rem, 5vw, 3rem);
+    border: 1px solid #e8eaf0;
+    border-radius: 1.5rem;
+    background: #fff;
+    box-shadow: 0 1.5rem 4rem rgba(23, 43, 77, .12);
+}
+
+.eyebrow {
+    margin: 0 0 .5rem;
+    color: #b72368;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+
+.subtitle {
+    margin: .5rem 0 1.5rem;
+    color: #62718a;
+}
+
+.price-breakdown {
+    margin: 1.5rem 0;
+    padding: 1.25rem;
+    border-radius: 1rem;
+    background: #f7f8fb;
+}
+
+.price-breakdown div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .5rem 0;
+}
+
+.price-breakdown dt,
+.price-breakdown dd {
+    margin: 0;
+}
+
+.price-total {
+    margin-top: .5rem;
+    padding-top: 1rem !important;
+    border-top: 1px solid #dfe3eb;
+    font-weight: 800;
+}
+
+form {
+    display: grid;
+    gap: .75rem;
+}
+
+label {
+    font-weight: 700;
+}
+
+input {
+    width: 100%;
+    min-height: 3rem;
+    padding: .75rem;
+    border: 1px solid #c9cfda;
+    border-radius: .6rem;
+    font: inherit;
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #f3a5ca;
+    outline-offset: 2px;
+}
+
+button {
+    min-height: 3.25rem;
+    margin-top: .5rem;
+    border: 0;
+    border-radius: .65rem;
+    background: #b72368;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 800;
+}
+
+button:hover {
+    background: #92184f;
+}
+
+.secure-note {
+    margin: .25rem 0 0;
+    color: #62718a;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.form-error {
+    padding: .75rem;
+    border-radius: .5rem;
+    background: #fff0f0;
+    color: #9c2020;
+}
+
+@media (max-width: 480px) {
+    .price-breakdown {
+        padding: 1rem;
+    }
+
+    .price-breakdown div {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: .2rem;
+    }
+}

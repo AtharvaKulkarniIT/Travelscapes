@@ -1,32 +1,20 @@
 <?php
-    session_start();
+require_once __DIR__ . '/../includes/bootstrap.php';
+$next = local_redirect_target(isset($_GET['next']) && is_string($_GET['next']) ? $_GET['next'] : '');
+$errorCode = isset($_GET['error']) && is_string($_GET['error']) ? $_GET['error'] : '';
+$errorMessages = [
+    'emptyinput' => 'Fill in all fields.',
+    'invaliduid' => 'Choose a username using letters and numbers only.',
+    'invalidemail' => 'Enter a valid email address.',
+    'passwordmismatch' => 'The passwords do not match.',
+    'usernametaken' => 'That username or email is already in use.',
+    'stmtfailed' => 'Something went wrong. Please try again.',
+    'invalidcredentials' => 'The username/email or password is incorrect.',
+    'weakpassword' => 'Choose a password with at least 12 characters.',
+];
+$error = isset($errorMessages[$errorCode]) ? $errorMessages[$errorCode] : '';
+$notice = $errorCode === 'none' ? 'Account created. You can now sign in.' : '';
 ?>
-
-<?php
-        if (isset($_GET["error"])) {
-            if ($_GET["error"] == "emptyinput"){
-                echo "<p>Fill in all fields!</p>";
-            }
-            else if($_GET["error"] == "invaliduid"){
-                echo "<p>Choose a proper username</p>";
-            }
-            else if($_GET["error"] == "invaliduemail"){
-                echo "<p>Choose a proper email/p>";
-            }
-            else if($_GET["error"] == "usernametaken"){
-                echo "<p>Passwords don't match!</p>";
-            }
-            else if($_GET["error"] == "stmtfailed"){
-                echo "<p>Something went wrong! Try again!</p>";
-            }
-            else if($_GET["error"] == "usernametaken"){
-                echo "<p>Try another username</p>";
-            }
-            else if ($_GET["error"] == "none"){
-                echo "<p>Successfully Signed Up!</p>";
-            }
-        }
-        ?>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -38,20 +26,22 @@
     <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css'>
     <link rel="stylesheet" href="../css/login.css" />
 
-</style>
 </head>
 <body>
 
-  <body>
   <section>
       <div class="container" id="container">
           <div class="form-container sign-up-container">
               <form action="signup-inc.php" method="POST">
                   <h1>Sign Up</h1>
+                  <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
+                  <input type="hidden" name="next" value="<?= h($next) ?>">
                   <div class="social-container">
                       <a href="https://Github.com/AtharvaKulkarniIT" target="_blank" class="social"><i class="fab fa-github"></i></a>
                   </div>
                 <span>Or use your Email for registration</span>
+                <?php if ($error !== ''): ?><p class="form-message" role="alert"><?= h($error) ?></p><?php endif; ?>
+                <?php if ($notice !== ''): ?><p class="form-message" role="status"><?= h($notice) ?></p><?php endif; ?>
                 <label>
                     <input type="email" name="email" placeholder="Email" />
                 </label>
@@ -65,6 +55,7 @@
                     <input type="password" name="pwdconfirm" placeholder="Confirm Password" />
                 </label>
                   <button type="submit" name="submit" style="margin-top: 9px">Sign Up</button>
+                  <button type="button" class="mobile-switch" id="mobileSignIn">Already have an account? Sign in</button>
               </form>
           </div>
 
@@ -72,6 +63,7 @@
           <div class="form-container sign-in-container">
               <form action="login-inc.php" method="POST">
                   <h1>Login</h1>
+                  <input type="hidden" name="csrf_token" value="<?= h(csrf_token()) ?>">
                   <div class="social-container">
                       <a href="https://Github.com/AtharvaKulkarniIT" target="_blank" class="social"><i class="fab fa-github"></i></a>
                         </div>
@@ -81,8 +73,11 @@
                   <label>
                       <input type="password" name="pwd" placeholder="Password"/>
                   </label>
-                  <a href="#">Forgot your password?</a>
+                  <input type="hidden" name="next" value="<?= h($next) ?>">
+                  <?php if ($error !== ''): ?><p class="form-message" role="alert"><?= h($error) ?></p><?php endif; ?>
+                  <?php if ($notice !== ''): ?><p class="form-message" role="status"><?= h($notice) ?></p><?php endif; ?>
                   <button name="login">Login</button>
+                  <button type="button" class="mobile-switch" id="mobileSignUp">Create an account</button>
               </form>
           </div>
           <div class="overlay-container">

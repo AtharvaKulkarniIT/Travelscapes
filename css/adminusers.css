@@ -58,3 +58,11 @@ h2 {
     background-color: #ff8b94;
     color: #4a4a4a;
 }
+
+@media (max-width: 600px) {
+    .table-container {
+        width: calc(100% - 1rem);
+        margin: 8px auto;
+        padding: 12px;
+    }
+}

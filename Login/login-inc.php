@@ -2,20 +2,23 @@
 
 if (isset($_POST["login"])){
 
-    $username = $_POST["uid"];
-    $pwd = $_POST["pwd"];
+    require_once __DIR__ . '/../includes/bootstrap.php';
+    verify_csrf();
+    $username = isset($_POST["uid"]) ? trim((string) $_POST["uid"]) : '';
+    $pwd = isset($_POST["pwd"]) ? (string) $_POST["pwd"] : '';
 
-    require_once 'dbh-inc.php';
-    require_once 'functions-inc.php';
+    require_once __DIR__ . '/dbh-inc.php';
+    require_once __DIR__ . '/functions-inc.php';
 
     if(emptyInputLogin($username, $pwd) !== false){
         header("location: login.php?error=emptyinput");
         exit();
     }
 
-    loginUser($conn, $username, $pwd);
+    $next = isset($_POST['next']) ? (string) $_POST['next'] : '';
+    loginUser($conn, $username, $pwd, $next);
 }
     else{
-        header("location: ../cities.php");
+        header("Location: login.php");
         exit();
     }

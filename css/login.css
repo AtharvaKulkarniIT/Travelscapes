@@ -274,3 +274,75 @@ html, body {
   .container.right-panel-active .overlay-right {
     transform: translateY(20%);
   }
+
+  .form-message {
+    margin: 8px 0;
+    color: #861b4c;
+    font-weight: 600;
+  }
+
+  .mobile-switch {
+    display: none;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: transparent;
+    color: #861b4c;
+    text-transform: none;
+  }
+
+  @media (max-width: 700px) {
+    body {
+      min-height: 100vh;
+      height: auto;
+      margin: 0;
+      padding: 16px;
+      overflow: auto;
+    }
+
+    .container {
+      width: 100%;
+      min-height: 0;
+      border-radius: 20px;
+    }
+
+    .form-container {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: 100%;
+      min-height: 480px;
+      transform: none !important;
+      opacity: 1;
+    }
+
+    .form-container form {
+      min-height: 480px;
+      padding: 28px 22px;
+    }
+
+    .sign-up-container {
+      display: none;
+      z-index: 1;
+    }
+
+    .sign-in-container {
+      display: block;
+      z-index: 2;
+    }
+
+    .container.right-panel-active .sign-up-container {
+      display: block;
+    }
+
+    .container.right-panel-active .sign-in-container {
+      display: none;
+    }
+
+    .overlay-container {
+      display: none;
+    }
+
+    .mobile-switch {
+      display: inline-block;
+    }
+  }

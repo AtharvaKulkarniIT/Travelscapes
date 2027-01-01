@@ -1,11 +1,14 @@
 <?php
-session_start();
+require_once __DIR__ . '/../includes/auth.php';
+require_admin();
 ?>
 
 <!DOCTYPE html>
 <html>
 <head>
-    <link rel="stylesheet" type="text/css" href="./css/admindashboard.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" type="text/css" href="../css/admindashboard.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <title>Admin Panel</title>
 </head>
@@ -19,7 +22,7 @@ session_start();
                 <li><a href="adminviewjourneys.php">View all Journeys</a></li>
                 <li><a href="adminviewusers.php">View Users</a></li>
                 <li><a href="adminusers.php">View Admins</a></li>
-                <li><a href="#">Settings</a></li>
+                <li><a href="adminusers.php">Admin accounts</a></li>
             </ul>
         </nav>
     </header>
@@ -29,18 +32,19 @@ session_start();
             <div class="logo">
                 <img src="silhouette.png" alt="Silhouette Image"><br><br>
             </div>
-            <h2 style="color: cornsilk;">Welcome, <?php echo $_SESSION['AdminLoginId'];?></h2>
+            <h2 style="color: cornsilk;">Welcome, <?php echo h($_SESSION['AdminLoginId']); ?></h2>
             <ul class="sidebar-menu">
-                <li><a href="#"><i class="fa fa-home"></i> Dashboard</a></li>
-                <li><a href="#"><i class="fa fa-edit"></i> Content Management</a></li>
-                <li><a href="#"><i class="fa fa-users"></i> User Management</a></li>
-                <li><a href="#"><i class="fa fa-comments"></i> Comments</a></li>
-                <li><a href="adminviewjourneys.php"><i class="fa fa-pencil"></i> Update Journeys</a></li>
-                <li><a href="#"><i class="fa fa-cog"></i> Settings</a></li>
+                <li><a href="admindashboard.php"><i class="fa fa-home"></i> Dashboard</a></li>
+                <li><a href="adminviewjourneys.php"><i class="fa fa-edit"></i> Manage Journeys</a></li>
+                <li><a href="adminviewusers.php"><i class="fa fa-users"></i> Manage Users</a></li>
+                <li><a href="adminusers.php"><i class="fa fa-cog"></i> Admin Accounts</a></li>
             </ul>
             <div class="sidebar-footer" style="color: #333;">
                 <p style="color:cornsilk;">Logged in as Admin</p>
-                <a href="adminlogout.php" style="color: cornsilk;"><i class="fa fa-sign-out"></i> Logout</a>
+                <form action="adminlogout.php" method="post">
+                    <input type="hidden" name="csrf_token" value="<?php echo h(csrf_token()); ?>">
+                    <button type="submit" style="color: cornsilk;"><i class="fa fa-sign-out"></i> Logout</button>
+                </form>
             </div>
         </div>
 

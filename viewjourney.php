@@ -1,94 +1,66 @@
 <?php
-// Database connection parameters
-$servername = "localhost"; // Change this to your database server name
-$username = "root";        // Change this to your database username
-$password = "";            // Change this to your database password
-$dbname = "travelscapes";  // Change this to your database name
+require_once __DIR__ . '/includes/database.php';
 
-// Create a connection to the database
-$conn = new mysqli($servername, $username, $password, $dbname);
-
-// Check the connection
-if ($conn->connect_error) {
-    die("Connection failed: " . $conn->connect_error);
+$cityId = filter_input(INPUT_GET, 'city_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if (!$cityId) {
+    http_response_code(400);
+    exit('A valid destination is required.');
 }
 
-// Initialize variables
-$cityId = $_GET['city_id']; // Assuming you pass the city ID in the URL
-
-// Fetch city details from the database
-$sql = "SELECT * FROM cities WHERE cityid = $cityId";
-$result = $conn->query($sql);
-
-
-
-$folderPath = './Places/';
-$allowedExtensions = array('jpg', 'jpeg', 'png', 'gif');
-$imageArray = array();
-
-// Retrieve image files from the folder
-$files = scandir($folderPath);
-
-foreach ($files as $file) {
-    $fileInfo = pathinfo($file);
-    $extension = strtolower($fileInfo['extension']);
-
-    if (in_array($extension, $allowedExtensions)) {
-        // It's an image file, so add it to the array
-        $imageArray[] = $folderPath . $file;
-    }
+$stmt = $conn->prepare('SELECT cityid, city, region, season, days, cost FROM cities WHERE cityid = ?');
+$stmt->bind_param('i', $cityId);
+$stmt->execute();
+$city = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if (!$city) {
+    http_response_code(404);
+    exit('Destination not found.');
 }
 
-if ($result->num_rows > 0) {
-    $row = $result->fetch_assoc();
-    $city = $row['city'];
-    $region = $row['region'];
-    $season = $row['season'];
-    $days = $row['days'];
-    $cost = $row['cost'];
-} else {
-    echo "City not found.";
-    exit();
-}
+$imageFiles = [
+    'chennai' => 'Chennai.jpg',
+    'goa' => 'goa.jpg',
+    'kerala' => 'kerala.jpg',
+    'ladakh' => 'Ladakh.jpg',
+    'manali' => 'Manali.jpg',
+    'mumbai' => 'Mumbai.jpg',
+    'pune' => 'Pune.jpg',
+    'rajasthan' => 'Rajasthan.jpg',
+    'sikkim' => 'sikkim.jpg',
+];
+$imageFile = isset($imageFiles[strtolower($city['city'])]) ? $imageFiles[strtolower($city['city'])] : '';
 ?>
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <link rel="stylesheet" href="./css/viewjourney.css">
-    <title><?php echo $city; ?> Details</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= h($city['city']) ?> trip | Travelscapes</title>
+    <link rel="stylesheet" href="<?= h(app_url('css/viewjourney.css')) ?>">
+    <link rel="stylesheet" href="<?= h(app_url('css/responsive.css')) ?>">
 </head>
-<body> 
-    <div class="navbar">
-    <span class="logo">Travelscapes</span>
-</div>
-<div class="content-container">
-    <h1>>> <?php echo $city; ?> << </h1>
-    
-    <div class="city-card">
-    <div class="city-images">
-    <img src="<?php echo $imageArray[$cityId-1]; ?>" alt="Image Alt Text">
-</div>
-
-        <div class="city-details">
-            <p><strong>City:</strong> <?php echo $city; ?></p>
-            <p><strong>Region:</strong> <?php echo $region; ?></p>
-            <p><strong>Season:</strong> <?php echo $season; ?></p>
-            <p><strong>Days:</strong> <?php echo $days; ?></p>
-            <p><strong>Cost:</strong> Rs <?php echo $cost; ?></p>
-        </div>
-        <div class="view-hotels-button">
-            <a href="view_hotels.php?city_id=<?php echo $cityId; ?>" class="view-button">View Hotels</a>
-        </div>
-    </div>
-
-    <?php
-    $conn->close();
-    ?>
-    </div>
-    <footer>
-    <p>&copy; 2023 Travelscapes. All rights reserved.</p>
-</footer>
-
+<body>
+    <header class="navbar"><a class="logo" href="<?= h(app_url('home.php')) ?>">Travelscapes</a></header>
+    <main class="content-container">
+        <h1><?= h($city['city']) ?></h1>
+        <article class="city-card">
+            <?php if ($imageFile !== ''): ?>
+                <div class="city-images">
+                    <img src="<?= h(app_url('Places/' . rawurlencode($imageFile))) ?>" alt="<?= h($city['city']) ?> landscape">
+                </div>
+            <?php endif; ?>
+            <div class="city-details">
+                <p><strong>Region:</strong> <?= h($city['region']) ?></p>
+                <p><strong>Best season:</strong> <?= h($city['season']) ?></p>
+                <p><strong>Trip length:</strong> <?= (int) $city['days'] ?> days</p>
+                <p><strong>Package:</strong> ₹<?= number_format((int) $city['cost']) ?> per traveler</p>
+            </div>
+            <div class="view-hotels-button">
+                <a class="view-button" href="<?= h(app_url('view_hotels.php?city_id=' . (int) $city['cityid'])) ?>">Choose a hotel</a>
+            </div>
+        </article>
+        <a href="<?= h(app_url('cities.php')) ?>">Back to destinations</a>
+    </main>
+    <footer><p>&copy; <?= date('Y') ?> Travelscapes</p></footer>
 </body>
 </html>
